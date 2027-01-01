@@ -2,6 +2,11 @@
 
 **Mohamed Magdy · MMD**  |  Data Engineering
 
+[![FX pipeline checks](https://github.com/MohamedMagdy-MMD/exchange-rates-pipeline/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/MohamedMagdy-MMD/exchange-rates-pipeline/actions/workflows/ci.yml)
+[![Latest release](https://img.shields.io/github/v/release/MohamedMagdy-MMD/exchange-rates-pipeline)](https://github.com/MohamedMagdy-MMD/exchange-rates-pipeline/releases/latest)
+
+[Engineering decisions](docs/decisions.md) · [Monitoring and recovery](docs/operations.md) · [Changelog](CHANGELOG.md) · [Contributing](CONTRIBUTING.md) · [Copyright](NOTICE.md)
+
 ![Apache Airflow](https://img.shields.io/badge/Apache_Airflow-3.4.1-017CEE?logo=apacheairflow&logoColor=white)
 ![Python](https://img.shields.io/badge/Python-3.12-3776AB?logo=python&logoColor=white)
 ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-17-336791?logo=postgresql&logoColor=white)
@@ -13,7 +18,7 @@ What happens when a finance team reruns yesterday’s exchange-rate import? A re
 
 **Three runs received 63 observations and produced 21 unique rates.** The two manual replays wrote no additional rates. A separate SQL test verified that a corrected price updates the existing row.
 
-| Successful DAG runs | Successful tasks | Matched observations | Replay writes | Offline tests |
+| Historical DAG runs | Successful tasks | Matched observations | Replay writes | Original offline tests |
 | ---: | ---: | ---: | ---: | ---: |
 | **3 / 3** | **9 / 9** | **63 / 63** | **0** | **16 / 16** |
 
@@ -60,6 +65,10 @@ All 63 archived observations matched the warehouse by date, base, quote and exac
 The [SQL replay test](tests/replay.sql) uses a synthetic EUR/USD rate, repeats it unchanged, corrects it from 1.20 to 1.30 and rolls back. This verifies the merge logic independently of the live feed.
 
 ## Run locally
+
+**Verify without live data.** The [current test suite](docs/operations.md) extends the original snapshot to 20 offline tests, five Airflow and PostgreSQL integration tests and a SQL replay check. The isolated runner needs no production credentials. The [warehouse monitor](dags/fx_health.py) checks freshness and compares stored prices with the most recent archived value for each key.
+
+**Run the daily pipeline**
 
 Use Docker Compose with Linux containers and a local Python environment. PyYAML enables all configuration checks. Run from the repository root.
 
