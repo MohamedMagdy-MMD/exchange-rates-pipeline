@@ -5,6 +5,8 @@
 [![FX pipeline checks](https://github.com/MohamedMagdy-MMD/exchange-rates-pipeline/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/MohamedMagdy-MMD/exchange-rates-pipeline/actions/workflows/ci.yml)
 [![Latest release](https://img.shields.io/github/v/release/MohamedMagdy-MMD/exchange-rates-pipeline)](https://github.com/MohamedMagdy-MMD/exchange-rates-pipeline/releases/latest)
 
+[Sample data](data/sample/rates.json) · [Data dictionary](data/README.md#data-dictionary) · [Reproduce the checks](data/README.md#reproduce-the-pipeline-checks)
+
 [Engineering decisions](docs/decisions.md) · [Monitoring and recovery](docs/operations.md) · [Changelog](CHANGELOG.md) · [Contributing](CONTRIBUTING.md) · [Copyright](NOTICE.md)
 
 ![Apache Airflow](https://img.shields.io/badge/Apache_Airflow-3.4.1-017CEE?logo=apacheairflow&logoColor=white)
@@ -94,4 +96,3 @@ docker compose stop
 ```
 
 The repository contains source code, tests and illustrated results. Live responses and credentials stay local.
-
