@@ -1,0 +1,55 @@
+name: mmd-de03
+services:
+  metadata:
+    image: postgres:17
+    environment:
+      POSTGRES_USER: airflow
+      POSTGRES_PASSWORD: ${META_PASSWORD:?Run python setup_env.py first}
+      POSTGRES_DB: airflow
+    volumes: ["metadata:/var/lib/postgresql/data"]
+    healthcheck:
+      test: ["CMD-SHELL","pg_isready -U airflow -d airflow"]
+      interval: 5s
+      timeout: 4s
+      retries: 30
+  warehouse:
+    image: postgres:17
+    environment:
+      POSTGRES_USER: fx
+      POSTGRES_PASSWORD: ${FX_PASSWORD:?Run python setup_env.py first}
+      POSTGRES_DB: fx
+    ports: ["127.0.0.1:55433:5432"]
+    volumes: ["warehouse:/var/lib/postgresql/data"]
+    healthcheck:
+      test: ["CMD-SHELL","pg_isready -U fx -d fx"]
+      interval: 5s
+      timeout: 4s
+      retries: 30
+  airflow:
+    build: .
+    command: ["airflow","standalone"]
+    depends_on:
+      metadata: {condition: service_healthy}
+      warehouse: {condition: service_healthy}
+    ports: ["127.0.0.1:18080:8080"]
+    environment:
+      AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: postgresql+psycopg2://airflow:${META_PASSWORD:?Run python setup_env.py first}@metadata:5432/airflow
+      AIRFLOW__CORE__EXECUTOR: LocalExecutor
+      AIRFLOW__CORE__PARALLELISM: "2"
+      AIRFLOW__CORE__LOAD_EXAMPLES: "false"
+      AIRFLOW__CORE__SIMPLE_AUTH_MANAGER_USERS: "admin:admin"
+      AIRFLOW__CORE__DAGS_ARE_PAUSED_AT_CREATION: "true"
+      AIRFLOW__API_AUTH__JWT_SECRET: ${JWT_SECRET:?Run python setup_env.py first}
+      FX_HOST: warehouse
+      FX_PORT: "5432"
+      FX_DB: fx
+      FX_USER: fx
+      FX_PASSWORD: ${FX_PASSWORD:?Run python setup_env.py first}
+    volumes:
+      - ./dags:/opt/airflow/dags:ro
+      - ./sql:/opt/airflow/sql:ro
+      - logs:/opt/airflow/logs
+volumes:
+  metadata:
+  warehouse:
+  logs:
