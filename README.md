@@ -26,6 +26,10 @@ What happens when a finance team reruns yesterday’s exchange-rate import? A re
 
 [Architecture](#system-architecture) · [Pipeline](#automated-data-pipeline) · [Quality](#data-quality-framework) · [Recovery](#idempotent-loading-and-recovery) · [Results](#final-results-and-validation) · [Run locally](#run-locally)
 
+## Dataset
+
+Frankfurter EUR exchange rates · [Download seven days of JSON](https://api.frankfurter.dev/v2/rates?from=2025-01-06&to=2025-01-12&base=EUR&quotes=GBP,JPY,USD) · [Daily loader](dags/de03_rates.py)
+
 ## System architecture
 
 [Docker Compose](compose.yaml) runs Apache Airflow with LocalExecutor and two PostgreSQL services. One stores Airflow task and run states. The other stores daily rates in `fx.rates` and a record of each committed load in `fx.runs`. The Airflow run ID connects the operational history to the warehouse audit.
